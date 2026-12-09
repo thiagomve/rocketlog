@@ -1,4 +1,6 @@
 import { Request, Response } from "express";
+import { prisma } from "@/database/prisma";
+import { AppError } from "@/utils/AppError";
 import { hash } from "bcrypt";
 import { z } from "zod";
 
@@ -12,9 +14,25 @@ class UsersController {
 
     const { name, email, password } = bodySchema.parse(request.body);
 
+    const userWithSameEmail = await prisma.user.findFirst({ where: { email }})
+
+    if(userWithSameEmail){
+        throw new AppError("User with same email already exists")
+    }
+
     const hashedPassword = await hash(password, 8)
 
-    return response.json({ message: "ok test", hashedPassword });
+    const user = await prisma.user.create({
+        data: {
+            name,
+            email,
+            password: hashedPassword
+        }
+    })
+
+    const { password: _, ...userWithouPassword } = user
+
+    return response.json(userWithouPassword);
   }
 }
 
