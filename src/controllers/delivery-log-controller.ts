@@ -20,6 +20,10 @@ class DeliveryLogsController {
             throw new AppError("Delivery not found", 404);
         }
 
+        if(delivery.status === "delivered") {
+            throw new AppError("Delivery already delivered", 400);
+        }
+
         if(delivery.status === "processing") {
             throw new AppError("Change status to shipped", 400);
         }
@@ -43,9 +47,13 @@ class DeliveryLogsController {
 
         const delivery = await prisma.delivery.findUnique({
             where: { id: delivery_id },
+            include: {
+                logs: { select: { description: true, id: true, deliveryId: true } },
+                user: true
+            }
         })
 
-        if(request.user?.role === "costumer" && request.user.id !== delivery?.userId) {
+        if(request.user?.role === "customer" && request.user.id !== delivery?.userId) {
             throw new AppError("the user can only view their own deliveries", 403);
         }
 
