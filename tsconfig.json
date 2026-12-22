@@ -11,6 +11,8 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
 
+    "types": ["jest", "node"],
+
     "strict": true,
     "skipLibCheck": true
   }
